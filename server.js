@@ -86,7 +86,7 @@ function nature(b) {
 const txt = (x, n) => String(x == null ? "" : x).slice(0, n);
 function propre(p) {
   const kinds = Array.isArray(p.medias) ? p.medias : [], list = Array.isArray(p.list) ? p.list : [];
-  if (!list.length || list.length > 12) throw err(400, "Il faut entre 1 et 12 moments.");
+  if (!list.length || list.length > 20) throw err(400, "Il faut entre 1 et 20 souvenirs.");
   const pris = new Set(), ref = (i, k) => { if (!Number.isInteger(i) || kinds[i] !== k || pris.has(i)) throw err(400, "Demande incomprise."); pris.add(i); return i; };
   const L = list.map((m) => {
     const ph = Array.isArray(m && m.p) ? m.p : []; if (ph.length > 6) throw err(400, "6 photos au plus par moment.");
@@ -95,7 +95,7 @@ function propre(p) {
   if (!L.some((m) => m.p.length)) throw err(400, "Ajoute au moins une photo.");
   const own = p.mus === "own" ? ref(p.own, "son") : null;
   if (pris.size !== kinds.length) throw err(400, "Demande incomprise.");
-  return { medias: kinds, donnees: { to: txt(p.to, 24), from: txt(p.from, 24), end: txt(p.end, 70), tis: txt(p.tis, 12), mus: txt(p.mus, 12), own, list: L } };
+  return { medias: kinds, donnees: { to: txt(p.to, 24), from: txt(p.from, 24), end: txt(p.end, 70), tis: txt(p.tis, 12), mus: txt(p.mus, 12), deb: Math.max(0, Math.min(3600, Math.floor(Number(p.deb)) || 0)), own, list: L } };
 }
 async function cadeau(id) { const g = ID.test(id) ? await store.get(id) : null; if (!g) throw err(404, "Ce cadeau n'existe pas."); return g; }
 async function mien(q, id) { const g = await cadeau(id); if (!same(sha(q.headers["x-cle"] || ""), g.cle)) throw err(403, "Ce cadeau appartient à une autre personne."); return g; }
@@ -192,7 +192,7 @@ async function sertMedia(q, r, id, n) {
   }
   r.writeHead(200, { ...h, "Content-Length": b.length }); r.end(b);
 }
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".jpg": "image/jpeg", ".svg": "image/svg+xml" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".mp3": "audio/mpeg" };
 function page(q, r, u) {
   const offre = /^\/c\/[A-Za-z0-9_-]{22}$/.test(u.pathname);
   const nom = u.pathname === "/" || offre ? "/index.html" : u.pathname === "/admin" ? "/admin.html" : u.pathname;
@@ -201,7 +201,7 @@ function page(q, r, u) {
   if (html) {
     const base = (process.env.RENDER_EXTERNAL_URL || "http://localhost:" + PORT).replace(/\/$/, "");
     b = b.toString().replace(/\{\{PRIX\}\}/g, PRIX.toLocaleString("fr-FR").replace(/\s/g, "\u00a0")).replace(/\{\{BASE\}\}/g, base)
-      .replace(/\{\{TITRE\}\}/g, offre ? "Un cadeau pour toi" : "Nos beaux jours, votre histoire à offrir").replace("{{TEXTE}}", offre ? "Quelqu'un a préparé votre histoire. Touche pour l'ouvrir." : "Vos photos, vos mots et ta voix, à visiter en 3D sur son téléphone.");
+      .replace(/\{\{TITRE\}\}/g, offre ? "Un cadeau pour toi" : "Nos beaux jours, votre histoire en film de lumière").replace("{{TEXTE}}", offre ? "Quelqu'un a préparé votre histoire. Touche pour l'ouvrir." : "Tes photos deviennent un film de lumière, sur votre chanson.");
   }
   r.writeHead(200, { "Content-Type": TYPES[path.extname(f)], "Cache-Control": html ? "no-cache" : "public, max-age=3600", ...(offre || nom === "/admin.html" ? { "X-Robots-Tag": "noindex, nofollow" } : {}) }); r.end(q.method === "HEAD" ? undefined : b);
 }

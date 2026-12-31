@@ -1,6 +1,6 @@
 # Nos beaux jours
 
-L'histoire d'un couple à offrir, du premier jour à aujourd'hui : photos, mots, voix (facultative) et musique, à visiter en 3D. À la fin, les photos forment un cœur.
+L'histoire d'un couple à offrir en film de lumière : des milliers de grains forment chaque photo, se défont, et forment la suivante, en musique. À la fin, ils dessinent un cœur.
 
 ## Comment ça marche
 
@@ -30,4 +30,4 @@ Tant qu'il manque le lien Wave, le code administrateur (12 caractères ou plus) 
 
 ## Crédits
 
-Photos d'exemple (Unsplash) : Mika Photogenius, Samson Tarimo, sammy swae, Emmanuel Ikwuegbu, JAPAZON Fonkwo, Barnabas Lartey-Odoi Tetteh. 3D : three.js r128 (licence MIT).
+Photos d'exemple (Unsplash) : Mika Photogenius, Samson Tarimo, sammy swae, Emmanuel Ikwuegbu, JAPAZON Fonkwo, Barnabas Lartey-Odoi Tetteh. 3D : three.js r128 (licence MIT). Musiques : compositions originales (`outils/musiques.py`), sons FluidR3 GM de Frank Wen (licence MIT). Police : Bricolage Grotesque (licence OFL).

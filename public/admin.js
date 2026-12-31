@@ -9,7 +9,7 @@ async function liste() {
     const li = el('li'), row = el('div'); row.className = 'row';
     li.append(el('h3', g.montant.toLocaleString('fr-FR') + ' FCFA'), el('p', 'Numéro Wave : ' + g.telephone), el('p', 'De ' + (g.from || '(sans nom)') + ' pour ' + (g.to || '(sans nom)')), el('p', 'Déclaré le ' + new Date(g.declare_le).toLocaleString('fr-FR')));
     const b = (t, c, v) => { const x = el('button', t); x.className = c; x.onclick = async () => { if (!v && !confirm('Refuser ce paiement ?')) return; row.querySelectorAll('button').forEach((y) => { y.disabled = true; }); try { await api('decider', { id: g.id, valide: v }); await liste(); } catch (e) { dit(e.message); row.querySelectorAll('button').forEach((y) => { y.disabled = false; }); } }; return x; };
-    row.append(b("L'argent est arrivé", 'go', true), b('Refuser', 'sm', false)); li.append(row); return li;
+    row.append(b("L'argent est arrivé", 'feu', true), b('Refuser', 'sm', false)); li.append(row); return li;
   }));
   if (!d.attente.length) $('att').append(el('li', 'Aucun paiement à vérifier.'));
 }

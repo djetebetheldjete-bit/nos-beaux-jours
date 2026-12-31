@@ -1,28 +1,31 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>{{TITRE}}</title>
-<meta name="description" content="Offre à la personne que tu aimes l'histoire de votre couple : photos, mots, voix et musique, à visiter en 3D.">
+<meta name="description" content="Tes photos deviennent un film de lumière, sur votre chanson. À offrir à la personne que tu aimes.">
 <meta property="og:title" content="{{TITRE}}"><meta property="og:description" content="{{TEXTE}}"><meta property="og:image" content="{{BASE}}/photos/soleil.jpg"><meta property="og:type" content="website">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#7d0f33">
-<link rel="icon" href="/icone.svg"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Kalam:wght@400;700&family=Figtree:wght@400;500;700&display=swap"><link rel="stylesheet" href="/style.css">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#050d3d">
+<link rel="icon" href="/icone.svg"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap"><link rel="stylesheet" href="/style.css">
 </head><body>
-<header id="top" class="band"><div class="in"><h1>Offre-lui votre histoire</h1><p>Du premier jour jusqu'à aujourd'hui : vos photos, vos mots et ta voix, à visiter en 3D sur son téléphone.</p>
-<div class="row"><button class="go" id="demo">Voir l'exemple</button><button class="line" id="start">Créer la nôtre</button></div></div></header>
-<main>
-<section id="creer" class="band"><div class="in"><h2>Vos beaux moments</h2>
-<div class="two"><label class="f">C'est pour<input type="text" id="to" maxlength="24"></label><label class="f">De la part de<input type="text" id="from" maxlength="24"></label></div>
-<div class="row gap" style="align-items:center"><button class="sm" id="clear" style="background:#fff">Vider l'exemple</button><p class="hint">Range les moments du plus ancien au plus récent.</p></div>
-<ol id="list"></ol><button class="red gap" id="add">Ajouter un moment</button></div></section>
-<section id="fin" class="band"><div class="in"><h2>La musique, l'enveloppe et la fin</h2>
-<div class="gap"><strong>Musique de fond</strong><div class="chips" id="mus"></div></div>
-<div class="gap"><strong>Tissu de l'enveloppe</strong><div class="tis" id="tis"></div></div>
-<div class="gap"><label class="f">La phrase au milieu du cœur<input type="text" id="end" maxlength="70"></label></div>
-<div class="gap"><button class="red" id="see">Voir le cadeau</button></div></div></section>
-<section id="prix" class="band"><div class="in"><div><h2>Tu vois le cadeau avant de payer</h2><p style="margin-top:14px;font-size:18px">Un cadeau coûte <strong>{{PRIX}} FCFA</strong>, une seule fois.</p></div><ol><li>Tu crées et tu regardes gratuitement.</li><li>Quand il te plaît, tu paies par Wave.</li><li>On vérifie le paiement, puis tu reçois le lien à envoyer par WhatsApp.</li></ol></div>
-<div class="in" id="cmd"><button class="red" id="envoi">Recevoir le lien du cadeau</button><div id="suivi" aria-live="polite"></div></div></section>
+<div id="accueil">
+<header id="une"><div class="scene" id="vitrine"></div>
+<div class="titre"><h1>Votre histoire en film de lumière</h1><p>Tes photos se forment une par une sous ses yeux, sur votre chanson.</p>
+<div class="rang"><button class="feu" id="creer">Créer notre film</button><button class="clair" id="exemple">Voir un exemple</button></div></div></header>
+<section class="suite"><div class="in"><h2>Tu regardes ton film en entier avant de payer.</h2><p>Il coûte <strong>{{PRIX}} FCFA</strong>, une seule fois, par Wave. Quand le paiement est vérifié, tu reçois un lien à envoyer par WhatsApp.</p><button class="feu" id="creer2">Créer notre film</button></div></section>
+<footer><div class="in"><p>Tes photos et ta voix restent sur ce téléphone tant que tu ne demandes pas le lien. Ensuite, seules les personnes qui ont le lien peuvent les voir. Un envoi jamais payé est effacé après 30 jours.</p><p>Le couple et les souvenirs de l'exemple sont inventés, avec des photos d'illustration. Photos Unsplash : Mika Photogenius, Samson Tarimo, sammy swae, Emmanuel Ikwuegbu, JAPAZON Fonkwo, Barnabas Lartey-Odoi Tetteh. Musiques originales du site, sons FluidR3 de Frank Wen.</p></div></footer>
+</div>
+<main id="atelier" hidden>
+<div class="plan"><div class="barre"><button class="lien" id="retour">Accueil</button><button class="lien" id="vider">Tout vider</button></div>
+<h1 class="phrase"><label>Le film de <input id="from" maxlength="24" placeholder="ton prénom" autocomplete="off"></label> <label>pour <input id="to" maxlength="24" placeholder="son prénom" autocomplete="off"></label></h1>
+<ol id="grille"></ol><p class="note" id="aide"></p>
+<div class="reglages" id="reglages"></div>
+<div class="bas"><button class="clair" id="regarder">Regarder</button><button class="feu" id="offrir">Offrir</button></div></div>
+<aside><div class="scene" id="apercu"></div></aside>
 </main>
-<footer class="band"><div class="in"><p>Tes photos et ta voix restent sur ce téléphone tant que tu ne demandes pas le lien. Ensuite, seules les personnes qui ont le lien peuvent les voir. Un envoi jamais payé est effacé après 30 jours.</p><p style="margin-top:10px">Le couple et les souvenirs de l'exemple sont inventés, avec des photos d'illustration. Photos Unsplash : Mika Photogenius, Samson Tarimo, sammy swae, Emmanuel Ikwuegbu, JAPAZON Fonkwo, Barnabas Lartey-Odoi Tetteh.</p></div></footer>
-<dialog id="full" aria-label="Votre histoire"><div class="stage" id="stage"></div>
-<div class="say hide" id="say"><div id="cap" aria-live="polite"></div><div class="nav"><button id="prev">Avant</button><button id="pause">Pause</button><button id="next">Suivant</button></div><div class="dots" id="dots"></div></div>
-<div class="gate" id="gate"></div><div class="bar"><button id="shut">Fermer</button><button id="snd">Couper le son</button></div></dialog>
-<script src="/three.min.js"></script><script src="/app.js"></script></body></html>
+<dialog id="feuille" aria-labelledby="ftitre"><div class="tete"><h2 id="ftitre"></h2><button class="lien" id="fermer">Fermer</button></div><div id="corps"></div>
+<div id="cmd" hidden><p>Un film coûte <strong>{{PRIX}} FCFA</strong>, une seule fois. On envoie d'abord tes photos, puis tu paies par Wave.</p><button class="feu" id="envoi">Envoyer mon film</button><div id="suivi" aria-live="polite"></div></div></dialog>
+<dialog id="film" tabindex="-1" aria-label="Votre film"><div class="scene" id="ecran"></div>
+<div class="traits" id="traits"></div>
+<button id="porte"><span>Touche la lumière</span></button>
+<div id="mots" aria-live="polite"></div>
+<div class="cmds"><button id="avant" aria-label="Avant"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="pause">Pause</button><button id="apres" aria-label="Après"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button id="muet" aria-label="Couper le son" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500z"/><path class="oui" d="M15.500 9a4.200 4.200 0 010 6M18 6.500a7.800 7.800 0 010 11"/><path class="non" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><button id="quitter">Fermer</button></div></dialog>
+<script src="/three.min.js"></script><script src="/film.js"></script><script src="/app.js"></script></body></html>
