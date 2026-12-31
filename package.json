@@ -1,0 +1,9 @@
+{
+  "name": "nos-beaux-jours",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nos beaux jours : l'histoire d'un couple à offrir, avec photos, voix et musique, à visiter en 3D.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "test": "node test/test.js" },
+  "engines": { "node": ">=18" }
+}

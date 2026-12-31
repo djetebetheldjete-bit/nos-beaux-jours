@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>{{TITRE}}</title>
+<meta name="description" content="Offre à la personne que tu aimes l'histoire de votre couple : photos, mots, voix et musique, à visiter en 3D.">
+<meta property="og:title" content="{{TITRE}}"><meta property="og:description" content="{{TEXTE}}"><meta property="og:image" content="{{BASE}}/photos/soleil.jpg"><meta property="og:type" content="website">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#7d0f33">
+<link rel="icon" href="/icone.svg"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Kalam:wght@400;700&family=Figtree:wght@400;500;700&display=swap"><link rel="stylesheet" href="/style.css">
+</head><body>
+<header id="top" class="band"><div class="in"><h1>Offre-lui votre histoire</h1><p>Du premier jour jusqu'à aujourd'hui : vos photos, vos mots et ta voix, à visiter en 3D sur son téléphone.</p>
+<div class="row"><button class="go" id="demo">Voir l'exemple</button><button class="line" id="start">Créer la nôtre</button></div></div></header>
+<main>
+<section id="creer" class="band"><div class="in"><h2>Vos beaux moments</h2>
+<div class="two"><label class="f">C'est pour<input type="text" id="to" maxlength="24"></label><label class="f">De la part de<input type="text" id="from" maxlength="24"></label></div>
+<div class="row gap" style="align-items:center"><button class="sm" id="clear" style="background:#fff">Vider l'exemple</button><p class="hint">Range les moments du plus ancien au plus récent.</p></div>
+<ol id="list"></ol><button class="red gap" id="add">Ajouter un moment</button></div></section>
+<section id="fin" class="band"><div class="in"><h2>La musique, l'enveloppe et la fin</h2>
+<div class="gap"><strong>Musique de fond</strong><div class="chips" id="mus"></div></div>
+<div class="gap"><strong>Tissu de l'enveloppe</strong><div class="tis" id="tis"></div></div>
+<div class="gap"><label class="f">La phrase au milieu du cœur<input type="text" id="end" maxlength="70"></label></div>
+<div class="gap"><button class="red" id="see">Voir le cadeau</button></div></div></section>
+<section id="prix" class="band"><div class="in"><div><h2>Tu vois le cadeau avant de payer</h2><p style="margin-top:14px;font-size:18px">Un cadeau coûte <strong>{{PRIX}} FCFA</strong>, une seule fois.</p></div><ol><li>Tu crées et tu regardes gratuitement.</li><li>Quand il te plaît, tu paies par Wave.</li><li>On vérifie le paiement, puis tu reçois le lien à envoyer par WhatsApp.</li></ol></div>
+<div class="in" id="cmd"><button class="red" id="envoi">Recevoir le lien du cadeau</button><div id="suivi" aria-live="polite"></div></div></section>
+</main>
+<footer class="band"><div class="in"><p>Tes photos et ta voix restent sur ce téléphone tant que tu ne demandes pas le lien. Ensuite, seules les personnes qui ont le lien peuvent les voir. Un envoi jamais payé est effacé après 30 jours.</p><p style="margin-top:10px">Le couple et les souvenirs de l'exemple sont inventés, avec des photos d'illustration. Photos Unsplash : Mika Photogenius, Samson Tarimo, sammy swae, Emmanuel Ikwuegbu, JAPAZON Fonkwo, Barnabas Lartey-Odoi Tetteh.</p></div></footer>
+<dialog id="full" aria-label="Votre histoire"><div class="stage" id="stage"></div>
+<div class="say hide" id="say"><div id="cap" aria-live="polite"></div><div class="nav"><button id="prev">Avant</button><button id="pause">Pause</button><button id="next">Suivant</button></div><div class="dots" id="dots"></div></div>
+<div class="gate" id="gate"></div><div class="bar"><button id="shut">Fermer</button><button id="snd">Couper le son</button></div></dialog>
+<script src="/three.min.js"></script><script src="/app.js"></script></body></html>

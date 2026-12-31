@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: nos-beaux-jours
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: WAVE_PAYMENT_LINK
+        sync: false
+      - key: ADMIN_CODE
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
+      - key: PRIX_FCFA
+        value: "2000"
