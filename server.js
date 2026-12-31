@@ -1,6 +1,6 @@
 // Nos beaux jours : serveur sans dépendance (Node 18+).
 // Le créateur envoie son histoire, paie avec Wave, l'administrateur valide, le lien s'ouvre.
-const http = require("http"), fs = require("fs"), path = require("path"), crypto = require("crypto");
+const http = require("http"), fs = require("fs"), path = require("path"), crypto = require("crypto"), { Readable } = require("stream"), { pipeline } = require("stream/promises");
 
 const PORT = process.env.PORT || 3000;
 const PRIX = Math.max(100, parseInt(process.env.PRIX_FCFA, 10) || 2000);
@@ -11,7 +11,7 @@ const DB = !!(SB_URL && SB_KEY);
 const DIR = process.env.DOSSIER_DONNEES || path.join(__dirname, "donnees");
 // Sur Render sans Supabase, les fichiers disparaissent au redémarrage : on n'encaisse alors personne.
 const OUVERT = /^https:\/\//.test(WAVE) && CODE.length >= 12 && (DB || !process.env.RENDER);
-const MAX_IMG = 1200e3, MAX_VOIX = 3.2e6, MAX_MUS = 8e6, BROUILLON_JOURS = 30;
+const MAX_IMG = 1200e3, MAX_VOIX = 3.2e6, MAX_MUS = 8e6, MAX_FILM = 50e6, BROUILLON_JOURS = 30;
 const PUB = path.join(__dirname, "public");
 const ID = /^[A-Za-z0-9_-]{22}$/;
 
@@ -21,7 +21,7 @@ const same = (a, b) => crypto.timingSafeEqual(Buffer.from(sha(a)), Buffer.from(s
 
 /* ---- stockage : Supabase, ou dossier local pour les essais ---- */
 async function sb(p, o = {}) {
-  const r = await fetch(SB_URL + p, { ...o, headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, ...(o.headers || {}) }, signal: AbortSignal.timeout(30000) });
+  const r = await fetch(SB_URL + p, { ...o, headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, ...(o.headers || {}) }, signal: AbortSignal.timeout(o.attente || 30000) });
   if (!r.ok && r.status !== 404 && !(o.absentOk && r.status === 400)) throw new Error("Supabase " + r.status + " " + (await r.text()).slice(0, 200));
   return r;
 }
@@ -31,9 +31,11 @@ const store = DB ? {
   get: async (id) => (await (await sb("/rest/v1/nbj_cadeaux?id=eq." + id)).json())[0] || null,
   // Ne change la ligne que si son statut est encore l'un de ceux attendus.
   set: async (id, de, x) => (await (await sb(`/rest/v1/nbj_cadeaux?id=eq.${id}&statut=in.(${de.join(",")})`, { method: "PATCH", headers: J, body: JSON.stringify(x) })).json()).length > 0,
-  list: async (statut) => (await sb(`/rest/v1/nbj_cadeaux?statut=eq.${statut}&order=declare_le.asc&limit=500&select=id,donnees->to,donnees->from,montant,telephone,declare_le,decide_le,cree_le`)).json(),
+  list: async (statut) => (await sb(`/rest/v1/nbj_cadeaux?statut=eq.${statut}&order=declare_le.asc&limit=500&select=id,donnees->to,donnees->from,donnees->film,montant,telephone,declare_le,decide_le,cree_le`)).json(),
   vieux: async (t) => (await (await sb(`/rest/v1/nbj_cadeaux?statut=eq.brouillon&cree_le=lt.${encodeURIComponent(t)}&select=id&limit=20`)).json()).map((x) => x.id),
-  put: async (id, n, b, type) => { const r = await sb(`/storage/v1/object/nbj/${id}/${n}`, { method: "POST", headers: { "Content-Type": type, "x-upsert": "true" }, body: b }); if (!r.ok) throw new Error("rangement nbj absent"); },
+  put: async (id, n, b, type) => { const r = await sb(`/storage/v1/object/nbj/${id}/${n}`, { method: "POST", headers: { "Content-Type": type, "x-upsert": "true" }, body: b, attente: 30000 + b.length / 200 }); if (!r.ok) throw new Error("rangement nbj absent"); },
+  // Un film est lourd : on ne demande que le morceau voulu, sans le garder en mémoire.
+  flux: async (id, n, range) => { const r = await fetch(`${SB_URL}/storage/v1/object/nbj/${id}/${n}`, { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, ...(range ? { Range: range } : {}) } }); return r.ok ? { code: r.status, taille: r.headers.get("content-length"), plage: r.headers.get("content-range"), corps: Readable.fromWeb(r.body) } : null; },
   file: async (id, n) => { const r = await sb(`/storage/v1/object/nbj/${id}/${n}`, { absentOk: true }); return r.ok ? Buffer.from(await r.arrayBuffer()) : null; },
   noms: async (id) => (await (await sb("/storage/v1/object/list/nbj", { method: "POST", headers: J, body: JSON.stringify({ prefix: id, limit: 200 }) })).json()).map((x) => x.name),
   del: async (id) => {
@@ -48,9 +50,14 @@ const store = DB ? {
   return {
     add: async (g) => { fs.mkdirSync(d(g.id), { recursive: true }); fs.writeFileSync(f(g.id), JSON.stringify(g)); }, get,
     set: async (id, de, x) => { const g = await get(id); if (!g || !de.includes(g.statut)) return false; fs.writeFileSync(f(id), JSON.stringify({ ...g, ...x })); return true; },
-    list: async (s) => (await tous()).filter((g) => g.statut === s).sort((a, b) => String(a.declare_le).localeCompare(String(b.declare_le))).map((g) => ({ ...g, to: g.donnees.to, from: g.donnees.from })),
+    list: async (s) => (await tous()).filter((g) => g.statut === s).sort((a, b) => String(a.declare_le).localeCompare(String(b.declare_le))).map((g) => ({ ...g, to: g.donnees.to, from: g.donnees.from, film: g.donnees.film })),
     vieux: async (t) => (await tous()).filter((g) => g.statut === "brouillon" && g.cree_le < t).map((g) => g.id),
     put: async (id, n, b) => fs.writeFileSync(path.join(d(id), String(n)), b),
+    flux: async (id, n, range) => {
+      const f = path.join(d(id), String(n)); if (!fs.existsSync(f)) return null;
+      const t = fs.statSync(f).size, m = /^bytes=(\d+)-(\d*)$/.exec(range || ""); if (!m) return { code: 200, taille: t, corps: fs.createReadStream(f) };
+      const a = Number(m[1]), z = Math.min(m[2] ? Number(m[2]) : t - 1, t - 1); return { code: 206, taille: z - a + 1, plage: `bytes ${a}-${z}/${t}`, corps: fs.createReadStream(f, { start: a, end: z }) };
+    },
     file: async (id, n) => { try { return fs.readFileSync(path.join(d(id), String(n))); } catch { return null; } },
     noms: async (id) => fs.readdirSync(d(id)),
     del: async (id) => fs.rmSync(d(id), { recursive: true, force: true })
@@ -140,6 +147,7 @@ async function api(q, r, u) {
     if (!p[3] && M === "GET") {
       const g = await cadeau(id); if (g.statut !== "valide") throw err(403, "Ce cadeau n'est pas encore prêt.");
       const d = g.donnees, l = (n) => `/m/${id}/${n}`;
+      if (d.film) return send(r, 200, { to: d.to, from: d.from, film: `${l(0)}?v=${Date.parse(g.decide_le)}` });
       return send(r, 200, { ...d, own: d.own == null ? "" : l(d.own), list: d.list.map((m) => ({ ...m, p: m.p.map(l), v: m.v == null ? "" : l(m.v) })) });
     }
     if (!p[3] && M === "DELETE") { await mien(q, id); await store.del(id); oublie(id); return send(r, 200, { ok: true }); }
@@ -170,7 +178,23 @@ async function api(q, r, u) {
     admin(q);
     if (p[2] === "paiements" && M === "GET") {
       const [a, v] = await Promise.all([store.list("en_attente"), store.list("valide")]), f = (g) => ({ id: g.id, to: g.to, from: g.from, montant: g.montant, telephone: g.telephone, declare_le: g.declare_le });
-      return send(r, 200, { attente: a.map(f), valides: v.length, total: v.reduce((s, g) => s + g.montant, 0) });
+      return send(r, 200, { attente: a.map(f), valides: v.filter((g) => !g.film).length, total: v.reduce((s, g) => s + g.montant, 0) });
+    }
+    // Films déjà montés, ajoutés par l'administrateur : pas de paiement, un lien privé qui ne change pas quand on remplace la vidéo.
+    if (p[2] === "films") {
+      if (!p[3] && M === "GET") return send(r, 200, { films: (await store.list("valide")).filter((g) => g.film).map((g) => ({ id: g.id, to: g.to, from: g.from, decide_le: g.decide_le })) });
+      if (!p[3] && M === "POST") {
+        const x = await json(q), id = crypto.randomBytes(16).toString("base64url"), to = txt(x.to, 24).trim(); if (!to) throw err(400, "Écris le mot qui ouvre le film.");
+        await store.add({ id, cle: sha(crypto.randomBytes(24)), medias: ["film"], donnees: { to, from: txt(x.from, 24).trim(), film: true, list: [] }, statut: "brouillon", montant: 0, telephone: null, cree_le: new Date().toISOString(), declare_le: null, decide_le: null });
+        return send(r, 200, { id });
+      }
+      const g = await cadeau(p[3] || ""); if (!g.donnees.film) throw err(404, "Ce film n'existe pas.");
+      if (M === "PUT") {
+        const b = await corps(q, MAX_FILM); if (b.length < 12 || b.toString("latin1", 4, 8) !== "ftyp") throw err(415, "Il faut une vidéo MP4.");
+        await store.put(g.id, 0, b, "video/mp4"); await store.set(g.id, ["brouillon", "valide"], { statut: "valide", decide_le: new Date().toISOString() });
+        return send(r, 200, { ok: true });
+      }
+      if (M === "DELETE") { await store.del(g.id); return send(r, 200, { ok: true }); }
     }
     if (p[2] === "decider" && M === "POST") {
       const x = await json(q); if (typeof x.valide !== "boolean" || !ID.test(x.id || "")) throw err(400, "Demande incomprise.");
@@ -182,6 +206,12 @@ async function api(q, r, u) {
 }
 async function sertMedia(q, r, id, n) {
   const g = await cadeau(id); if (g.statut !== "valide" || !/^\d{1,3}$/.test(n) || !g.medias[n]) throw err(404, "Introuvable.");
+  if (g.medias[n] === "film") {
+    const x = await store.flux(id, n, /^bytes=\d+-\d*$/.test(q.headers.range || "") ? q.headers.range : ""); if (!x) throw err(404, "Introuvable.");
+    r.writeHead(x.code, { "Content-Type": "video/mp4", "Cache-Control": "private, max-age=86400", "Accept-Ranges": "bytes", ...(x.taille ? { "Content-Length": x.taille } : {}), ...(x.plage ? { "Content-Range": x.plage } : {}) });
+    if (q.method === "HEAD") { x.corps.destroy(); return r.end(); }
+    return pipeline(x.corps, r).catch(() => {}); // la personne a fermé la page ou avancé dans le film
+  }
   const b = await media(id, Number(n)); if (!b) throw err(404, "Introuvable.");
   const h = { "Content-Type": nature(b), "Cache-Control": "private, max-age=86400", "Accept-Ranges": "bytes" };
   const m = /^bytes=(\d*)-(\d*)$/.exec(q.headers.range || "");

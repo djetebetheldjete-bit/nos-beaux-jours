@@ -2,5 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><title>Paiements · Nos beaux jours</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap"><link rel="stylesheet" href="/style.css"></head>
 <body class="admin"><main class="band"><div class="in"><h1>Paiements</h1>
 <form id="f" class="gap"><label class="f">Code administrateur<input type="password" id="code" autocomplete="current-password"></label><button class="feu gap">Entrer</button></form>
-<div id="ici" hidden><p class="gap" id="bilan"></p><p class="gap">Vérifie dans ton application Wave que l'argent est arrivé, puis valide.</p><ul id="att"></ul><button class="feu" id="maj">Actualiser</button></div>
+<div id="ici" hidden><p class="gap" id="bilan"></p><p class="gap">Vérifie dans ton application Wave que l'argent est arrivé, puis valide.</p><ul id="att"></ul><button class="feu" id="maj">Actualiser</button>
+<h2 class="gap">Films déjà montés</h2><p class="gap">Une vidéo MP4 de 50 Mo au plus. Elle s'ouvre avec un lien privé, sans paiement. Si tu la remplaces, le lien reste le même.</p><ul id="films" class="gap"></ul>
+<form id="ff" class="gap"><label class="f">Le mot qui ouvre le film<input id="fto" maxlength="24" required></label><label class="f gap">De la part de<input id="ffrom" maxlength="24"></label><label class="f gap">La vidéo<input type="file" id="fv" accept="video/mp4" required></label><button class="feu gap">Ajouter ce film</button></form></div>
 <p id="msg" role="status" class="gap"></p></div></main><script src="/admin.js"></script></body></html>
