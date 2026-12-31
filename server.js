@@ -33,7 +33,7 @@ const store = DB ? {
   set: async (id, de, x) => (await (await sb(`/rest/v1/nbj_cadeaux?id=eq.${id}&statut=in.(${de.join(",")})`, { method: "PATCH", headers: J, body: JSON.stringify(x) })).json()).length > 0,
   list: async (statut) => (await sb(`/rest/v1/nbj_cadeaux?statut=eq.${statut}&order=declare_le.asc&limit=500&select=id,donnees->to,donnees->from,donnees->film,montant,telephone,declare_le,decide_le,cree_le`)).json(),
   vieux: async (t) => (await (await sb(`/rest/v1/nbj_cadeaux?statut=eq.brouillon&cree_le=lt.${encodeURIComponent(t)}&select=id&limit=20`)).json()).map((x) => x.id),
-  put: async (id, n, b, type) => { const r = await sb(`/storage/v1/object/nbj/${id}/${n}`, { method: "POST", headers: { "Content-Type": type, "x-upsert": "true" }, body: b, attente: 30000 + b.length / 200 }); if (!r.ok) throw new Error("rangement nbj absent"); },
+  put: async (id, n, b, type) => { const r = await sb(`/storage/v1/object/nbj/${id}/${n}`, { method: "POST", headers: { "Content-Type": type, "x-upsert": "true" }, body: b, attente: 30000 + Math.round(b.length / 200) }); if (!r.ok) throw new Error("rangement nbj absent"); },
   // Un film est lourd : on ne demande que le morceau voulu, sans le garder en mémoire.
   flux: async (id, n, range) => { const r = await fetch(`${SB_URL}/storage/v1/object/nbj/${id}/${n}`, { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, ...(range ? { Range: range } : {}) } }); return r.ok ? { code: r.status, taille: r.headers.get("content-length"), plage: r.headers.get("content-range"), corps: Readable.fromWeb(r.body) } : null; },
   file: async (id, n) => { const r = await sb(`/storage/v1/object/nbj/${id}/${n}`, { absentOk: true }); return r.ok ? Buffer.from(await r.arrayBuffer()) : null; },
