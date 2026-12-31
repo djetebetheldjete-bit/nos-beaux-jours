@@ -33,6 +33,7 @@ const lance = async (port, env) => {
     const g = (await go(A)).d; assert.deepEqual(g.list[0].p, ["/m/" + id + "/0"]); assert.ok(!JSON.stringify(g).includes("0700000001") && !("cle" in g)); ok("cadeau ouvert, sans numéro ni clé");
     assert.ok((await go("/m/" + id + "/0")).d.equals(jpg)); const r = await go("/m/" + id + "/1", "GET", null, { range: "bytes=0-1" }); assert.equal(r.s, 206); assert.equal(r.d.length, 2); ok("photo intacte, son lu par morceaux (iPhone)");
     const h = await go("/c/" + id); assert.equal(h.h.get("x-robots-tag"), "noindex, nofollow"); assert.ok(!h.d.toString().includes("{{")); assert.equal((await go("/..%2fserver.js")).s, 404); assert.equal((await go("/server.js")).s, 404); ok("page du cadeau cachée des moteurs, code protégé");
+    const liens = h.d.toString().match(/(?:src|href)="\/[\w.-]+\.(?:js|css|svg)[^"]*"/g); assert.ok(liens.length && liens.every((x) => /\?v=[a-f0-9]{10}"$/.test(x))); assert.equal((await go(liens[0].split('"')[1])).s, 200); ok("fichiers datés : jamais d'ancien habillage");
     assert.equal((await go(A, "DELETE", null, K)).s, 200); assert.equal((await go(A)).s, 404); assert.equal((await go("/m/" + id + "/0")).s, 404); ok("suppression complète");
     let der; for (let i = 0; i < 9; i++) der = (await go("/api/admin/entrer", "POST", { code: "faux" })).s; assert.equal(der, 429); ok("essais de code limités");
     console.log(n + " essais réussis");

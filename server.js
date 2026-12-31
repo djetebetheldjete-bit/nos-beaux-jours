@@ -193,6 +193,9 @@ async function sertMedia(q, r, id, n) {
   r.writeHead(200, { ...h, "Content-Length": b.length }); r.end(b);
 }
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".mp3": "audio/mpeg" };
+// Chaque fichier porte l'empreinte de son contenu : après une mise à jour, le navigateur ne garde jamais l'ancien.
+const versions = new Map();
+const version = (n) => { if (!versions.has(n)) { const f = path.join(PUB, n); versions.set(n, fs.existsSync(f) ? sha(fs.readFileSync(f, "latin1")).slice(0, 10) : "0"); } return versions.get(n); };
 function page(q, r, u) {
   const offre = /^\/c\/[A-Za-z0-9_-]{22}$/.test(u.pathname);
   const nom = u.pathname === "/" || offre ? "/index.html" : u.pathname === "/admin" ? "/admin.html" : u.pathname;
@@ -200,10 +203,10 @@ function page(q, r, u) {
   let b = fs.readFileSync(f); const html = f.endsWith(".html");
   if (html) {
     const base = (process.env.RENDER_EXTERNAL_URL || "http://localhost:" + PORT).replace(/\/$/, "");
-    b = b.toString().replace(/\{\{PRIX\}\}/g, PRIX.toLocaleString("fr-FR").replace(/\s/g, "\u00a0")).replace(/\{\{BASE\}\}/g, base)
+    b = b.toString().replace(/(src|href)="\/([\w.-]+\.(?:js|css|svg))"/g, (_, x, n) => `${x}="/${n}?v=${version(n)}"`).replace(/\{\{PRIX\}\}/g, PRIX.toLocaleString("fr-FR").replace(/\s/g, "\u00a0")).replace(/\{\{BASE\}\}/g, base)
       .replace(/\{\{TITRE\}\}/g, offre ? "Un cadeau pour toi" : "Nos beaux jours, votre histoire en film de lumière").replace("{{TEXTE}}", offre ? "Quelqu'un a préparé votre histoire. Touche pour l'ouvrir." : "Tes photos deviennent un film de lumière, sur votre chanson.");
   }
-  r.writeHead(200, { "Content-Type": TYPES[path.extname(f)], "Cache-Control": html ? "no-cache" : "public, max-age=3600", ...(offre || nom === "/admin.html" ? { "X-Robots-Tag": "noindex, nofollow" } : {}) }); r.end(q.method === "HEAD" ? undefined : b);
+  r.writeHead(200, { "Content-Type": TYPES[path.extname(f)], "Cache-Control": html || /\.(js|css)$/.test(f) && !u.search ? "no-cache" : "public, max-age=3600", ...(offre || nom === "/admin.html" ? { "X-Robots-Tag": "noindex, nofollow" } : {}) }); r.end(q.method === "HEAD" ? undefined : b);
 }
 const server = http.createServer(async (q, r) => {
   r.setHeader("X-Content-Type-Options", "nosniff"); r.setHeader("Referrer-Policy", "no-referrer"); r.setHeader("X-Frame-Options", "DENY");
